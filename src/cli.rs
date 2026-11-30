@@ -1,6 +1,7 @@
 //! Command line definition (clap derive).
 
 use clap::{Parser, ValueEnum};
+use clap_color_help::default_styles;
 
 /// When to colorize output.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, ValueEnum)]
@@ -36,7 +37,8 @@ ENVIRONMENT:
     version,
     author,
     about = "Supercharged where / whereis / which: locate commands with colors, emoji, preview and pipes",
-    after_help = AFTER_HELP
+    after_help = AFTER_HELP,
+    styles = default_styles()
 )]
 pub struct Cli {
     /// Command names or glob patterns to locate (use `-` to read names from stdin)

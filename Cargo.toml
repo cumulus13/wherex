@@ -1,6 +1,6 @@
 [package]
 name = "wherex"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2021"
 authors = ["Hadi Cahyadi <cumulus13@gmail.com>"]
 description = "Supercharged where/whereis/which: find commands in PATH with colors, emoji, syntax-highlighted preview, pipes, JSON and PATH diagnostics. Windows, Linux, macOS, Termux."
@@ -34,6 +34,8 @@ preview = ["dep:syntect"]
 [dependencies]
 anyhow = "1"
 clap = { version = "4", features = ["derive", "wrap_help"] }
+clap-version-flag = "1.0.7"
+clap-color-help = "0.1.3"
 clap_complete = "4"
 globset = "0.4"
 serde = { version = "1", features = ["derive"] }
