@@ -1,0 +1,53 @@
+[package]
+name = "wherex"
+version = "0.1.1"
+edition = "2021"
+authors = ["Hadi Cahyadi <cumulus13@gmail.com>"]
+description = "Supercharged where/whereis/which: find commands in PATH with colors, emoji, syntax-highlighted preview, pipes, JSON and PATH diagnostics. Windows, Linux, macOS, Termux."
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/cumulus13/wherex"
+homepage = "https://github.com/cumulus13/wherex"
+documentation = "https://docs.rs/wherex"
+keywords = ["where", "whereis", "which", "cli", "path"]
+categories = ["command-line-utilities", "filesystem"]
+exclude = [".github/", "install.sh"]
+
+[lib]
+name = "wherex"
+path = "src/lib.rs"
+
+[[bin]]
+name = "wherex"
+path = "src/main.rs"
+
+# Short alias: `wx git`
+[[bin]]
+name = "wx"
+path = "src/bin/wx.rs"
+
+[features]
+default = ["preview"]
+# Syntax-highlighted preview (pure Rust regex engine: builds on Termux/musl/Android).
+preview = ["dep:syntect"]
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive", "wrap_help"] }
+clap_complete = "4"
+globset = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+strsim = "0.11"
+terminal_size = "0.4"
+syntect = { version = "5", optional = true, default-features = false, features = ["default-fancy"] }
+
+[target.'cfg(windows)'.dependencies]
+enable-ansi-support = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
