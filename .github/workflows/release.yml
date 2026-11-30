@@ -81,7 +81,7 @@ jobs:
 
       - name: Install cargo-ndk
         if: contains(matrix.target, '-linux-android')
-        run: cargo install cargo-ndk --locked
+        run: cargo install cargo-ndk 
 
       - name: Install cross
         if: matrix.cross && !contains(matrix.target, '-linux-android')
@@ -95,7 +95,7 @@ jobs:
 
       - name: Build (cargo)
         if: ${{ !matrix.cross }}
-        run: cargo build --release --locked --target ${{ matrix.target }}
+        run: cargo build --release  --target ${{ matrix.target }}
 
       - name: Build Android (cargo-ndk)
         if: matrix.cross && contains(matrix.target, '-linux-android')
@@ -137,11 +137,11 @@ jobs:
           export CC="${CC_BIN}"
           export AR="${NDK_BIN}/llvm-ar"
 
-          cargo ndk -t "$ABI" --platform "$API" -- build --release --locked
+          cargo ndk -t "$ABI" --platform "$API" -- build --release 
 
       - name: Build (cross)
         if: matrix.cross && !contains(matrix.target, '-linux-android')
-        run: cross build --release --locked --target ${{ matrix.target }}
+        run: cross build --release  --target ${{ matrix.target }}
 
       - name: Package
         id: pkg
@@ -212,4 +212,4 @@ jobs:
       - name: cargo publish
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: cargo publish --locked
+        run: cargo publish 

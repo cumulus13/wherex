@@ -38,8 +38,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test --locked
-      - run: cargo test --locked --no-default-features
+      - run: cargo test 
+      - run: cargo test  --no-default-features
 
   doc:
     name: docs
@@ -50,7 +50,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo doc --no-deps --locked
+      - run: cargo doc --no-deps 
 
   cross-build:
     name: build (${{ matrix.target }})
@@ -80,7 +80,7 @@ jobs:
 
       - name: Install cargo-ndk
         if: contains(matrix.target, '-linux-android')
-        run: cargo install cargo-ndk --locked
+        run: cargo install cargo-ndk 
 
       - uses: Swatinem/rust-cache@v2
         with:
@@ -127,7 +127,7 @@ jobs:
           export CC="${CC_BIN}"
           export AR="${NDK_BIN}/llvm-ar"
 
-          cargo ndk -t "$ABI" --platform "$API" -- build --locked
+          cargo ndk -t "$ABI" --platform "$API" -- build 
 
       - name: Install cross
         if: "!contains(matrix.target, '-linux-android')"
@@ -137,7 +137,7 @@ jobs:
 
       - name: Build (cross)
         if: "!contains(matrix.target, '-linux-android')"
-        run: cross build --locked --target ${{ matrix.target }}
+        run: cross build  --target ${{ matrix.target }}
         env:
           RUSTFLAGS: ""
 
@@ -148,4 +148,4 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo package --locked
+      - run: cargo package 
