@@ -7,6 +7,7 @@ use std::path::PathBuf;
 
 use anyhow::Result;
 use clap::{CommandFactory, Parser};
+use clap_version_flag::colorful_version;
 use serde::Serialize;
 
 use crate::cli::{Cli, ColorWhen};
@@ -81,6 +82,11 @@ fn read_names_from_stdin(names: &mut Vec<String>) -> Result<()> {
 }
 
 fn real_main() -> Result<i32> {
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() == 2 && (args[1] == "-V" || args[1] == "--version") {
+        let version = colorful_version!();
+        version.print_and_exit();
+    }
     let mut cli = Cli::parse();
     if cli.full {
         cli.lines = 0;
