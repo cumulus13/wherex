@@ -70,13 +70,74 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
-      - uses: taiki-e/install-action@v2
+
+      - name: Setup Android NDK
+        if: contains(matrix.target, '-linux-android')
+        uses: android-actions/setup-android@v3
         with:
-          tool: cross
+          packages: |
+            ndk;27.2.12479018
+
+      - name: Install cargo-ndk
+        if: contains(matrix.target, '-linux-android')
+        run: cargo install cargo-ndk --locked
+
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ matrix.target }}
-      - run: cross build --locked --target ${{ matrix.target }}
+
+      - name: Build Android (cargo-ndk)
+        if: contains(matrix.target, '-linux-android')
+        env:
+          API_LEVEL: "21"
+          RUSTFLAGS: ""
+        shell: bash
+        run: |
+          set -euo pipefail
+          NDK_BIN="${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_HOME:-${ANDROID_HOME}/ndk/27.2.12479018}}/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          API="${API_LEVEL}"
+
+          case "${{ matrix.target }}" in
+            aarch64-linux-android)
+              ABI="arm64-v8a"
+              CC_BIN="${NDK_BIN}/aarch64-linux-android${API}-clang"
+              ;;
+            armv7-linux-androideabi)
+              ABI="armeabi-v7a"
+              CC_BIN="${NDK_BIN}/armv7a-linux-androideabi${API}-clang"
+              ;;
+            x86_64-linux-android)
+              ABI="x86_64"
+              CC_BIN="${NDK_BIN}/x86_64-linux-android${API}-clang"
+              ;;
+            i686-linux-android)
+              ABI="x86"
+              CC_BIN="${NDK_BIN}/i686-linux-android${API}-clang"
+              ;;
+            *)
+              echo "Unsupported Android target: ${{ matrix.target }}" >&2
+              exit 1
+              ;;
+          esac
+
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="${NDK_BIN}/aarch64-linux-android${API}-clang"
+          export CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_LINKER="${NDK_BIN}/armv7a-linux-androideabi${API}-clang"
+          export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="${NDK_BIN}/x86_64-linux-android${API}-clang"
+          export CARGO_TARGET_I686_LINUX_ANDROID_LINKER="${NDK_BIN}/i686-linux-android${API}-clang"
+          export CC="${CC_BIN}"
+          export AR="${NDK_BIN}/llvm-ar"
+
+          cargo ndk -t "$ABI" --platform "$API" -- build --locked
+
+      - name: Install cross
+        if: "!contains(matrix.target, '-linux-android')"
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cross
+
+      - name: Build (cross)
+        if: "!contains(matrix.target, '-linux-android')"
+        run: cross build --locked --target ${{ matrix.target }}
         env:
           RUSTFLAGS: ""
 

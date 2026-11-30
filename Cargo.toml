@@ -1,6 +1,6 @@
 [package]
 name = "wherex"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 authors = ["Hadi Cahyadi <cumulus13@gmail.com>"]
 description = "Supercharged where/whereis/which: find commands in PATH with colors, emoji, syntax-highlighted preview, pipes, JSON and PATH diagnostics. Windows, Linux, macOS, Termux."
